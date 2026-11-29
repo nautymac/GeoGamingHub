@@ -224,6 +224,8 @@ namespace GeoGamingHub
             { "설정을 적용했습니다.\n\n게임을 실행하면 좌우(SBS) 화면으로 나옵니다. 3D TV나 모니터의 3D 모드를 SBS로 맞추세요.\n자세한 내용은 [로그] 탭에 있습니다.", "Settings applied.\n\nThe game shows side-by-side (SBS). Set the 3D mode of your TV or monitor to SBS.\nDetails are in the [Log] tab." },
             { "오류: ", "Error: " }, { "오류", "Error" },
             { "  d3dx.ini: hunting(오버레이 모드)=", "  d3dx.ini: hunting (overlay mode)=" },
+            { ", 디버그 로그 끔(calls=0 input=0), ", ", debug log off (calls=0 input=0), " },
+            { "  d3dx.ini: 시작 시 도움말 OSD 끔(F2로 켬), 저장한 Convergence가 수렴 프리셋에 덮이지 않게 함", "  d3dx.ini: help OSD off at start (F2 shows it), the saved convergence is no longer replaced by the convergence preset" },
             { "단축키만 적용: ", "Hotkeys only: " }, { "단축키를 적용했습니다: ", "Hotkeys applied: " },
             { "SR 위빙 제거", "Remove SR weaving" }, { "완료 (geo-11은 그대로입니다).", "Done (geo-11 is untouched)." }, { "SR 위빙 제거 완료", "SR weaving removed" },
             { "Uninstall.bat이 게임 폴더에 없습니다.", "Uninstall.bat is not in the game folder." }, { "Uninstall.bat 없음", "No Uninstall.bat" },

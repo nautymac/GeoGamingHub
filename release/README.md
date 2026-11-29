@@ -1,4 +1,4 @@
-# Geo Gaming Hub v0.1.8
+# Geo Gaming Hub v0.1.10
 
 **English** · [한국어](README.ko.md)
 
@@ -142,6 +142,7 @@ geo-11 games: see and change them on the **Hotkeys** tab. The own wrappers read 
 | (auto) | releasing an adjustment key or the controller combo saves the values (geo-11, OGL3D) |
 | Ctrl+F1 | show values |
 | Ctrl+F2 | auto convergence (OGL3D, VK3D) |
+| F2 | UF2 help screen on / off (Unreal Engine 4; off at start) |
 | Ctrl+T | 3D on / off |
 | Ctrl+Alt+W | SR weaving ↔ SBS |
 

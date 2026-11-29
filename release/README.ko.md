@@ -1,4 +1,4 @@
-# Geo Gaming Hub v0.1.8
+# Geo Gaming Hub v0.1.10
 
 [English](README.md) · **한국어**
 
@@ -134,6 +134,7 @@ geo-11 게임은 **단축키** 탭에서 확인하고 바꿉니다. 자체 래�
 | (자동) | 조절 키나 패드 조합을 놓으면 값을 자동 저장 (geo-11, OGL3D) |
 | Ctrl+F1 | 값 표시 |
 | Ctrl+F2 | 자동 Convergence (OGL3D, VK3D) |
+| F2 | UF2 도움말 화면 켜기/끄기 (Unreal Engine 4, 시작할 때는 꺼짐) |
 | Ctrl+T | 3D 켜기/끄기 |
 | Ctrl+Alt+W | SR 위빙 ↔ SBS |
 

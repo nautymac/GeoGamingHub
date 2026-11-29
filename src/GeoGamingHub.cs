@@ -21,8 +21,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Geo Gaming Hub")]
 [assembly: AssemblyProduct("Geo Gaming Hub")]
-[assembly: AssemblyVersion("0.1.8.0")]
-[assembly: AssemblyFileVersion("0.1.8.0")]
+[assembly: AssemblyVersion("0.1.10.0")]
+[assembly: AssemblyFileVersion("0.1.10.0")]
 
 namespace GeoGamingHub
 {
@@ -679,7 +679,7 @@ namespace GeoGamingHub
     sealed class MainForm : Form
     {
         public const string AppName = "Geo Gaming Hub";
-        // "0.1.8" from [assembly: AssemblyVersion] above: one place to bump. The window title shows "Geo Gaming Hub v0.1.8".
+        // "0.1.10" from [assembly: AssemblyVersion] above: one place to bump. The window title shows "Geo Gaming Hub v0.1.10".
         public static readonly string AppVersion = typeof(MainForm).Assembly.GetName().Version.ToString(3);
         public static readonly string AppTitle = AppName + " v" + AppVersion;
         // ---- data ----
@@ -3213,6 +3213,34 @@ namespace GeoGamingHub
             return changed;
         }
 
+        // UF2's d3dx.ini [Constants], two lines that undo the user's settings at every start (checked in SPRAWL 2026-11-29):
+        //   "y20 = 1.0" shows the UF2 help OSD (F2 / Back+Start toggle it; y20 is not persisted), and
+        //   "post convergence = $convergence_preset" sets convergence to the value of UF2's convergence-preset key
+        //   ($convergence_preset, 120 in the package's d3dx_user.ini) after d3dx_user.ini is applied, so the
+        //   convergence saved with Ctrl+F7 / auto-save came back as 120 every time (the preset key still works).
+        // Help off by default and the preset line commented out. Only lines in [Constants] are touched: keys.ini /
+        // d3dx.ini command lists also contain "y20=1.0" (the toggle itself). Returns true when the file was changed.
+        public static bool EnsureUe4StartupFixes(string dx)
+        {
+            if (!File.Exists(dx)) return false;
+            var lines = File.ReadAllLines(dx, Encoding.Default);
+            bool changed = false, inConst = false;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string t = lines[i].Trim();
+                if (t.StartsWith("[")) { inConst = t.Equals("[Constants]", StringComparison.OrdinalIgnoreCase); continue; }
+                if (!inConst) continue;
+                if (Regex.IsMatch(t, @"^y20\s*=\s*1(\.0*)?$")) { lines[i] = "y20 = 0.0"; changed = true; }
+                else if (Regex.IsMatch(t, @"^post\s+convergence\s*=\s*\$convergence_preset$", RegexOptions.IgnoreCase))
+                {
+                    lines[i] = "; post convergence = $convergence_preset   ; off (Geo Gaming Hub): the convergence saved in d3dx_user.ini wins at start";
+                    changed = true;
+                }
+            }
+            if (changed) File.WriteAllLines(dx, lines, Encoding.Default);
+            return changed;
+        }
+
         // Controller adjustment and auto-save, in hotkeys.ini (Unity / Preferred) or UF2's d3dxdm.ini:
         //   L1+R1+D-pad up/down = separation up/down, L1+R1+D-pad right/left = convergence up/down
         //   (a second "Key = XB_..." line in the same [Key*] section, after the keyboard one, which stays the first
@@ -3336,6 +3364,7 @@ namespace GeoGamingHub
                 if (string.Equals(Path.GetFileName(hk), "d3dxdm.ini", StringComparison.OrdinalIgnoreCase))
                 {
                     if (EnsureUe4KeySections(hk)) Log(Lang.T("  d3dxdm.ini: 3D 켜기/끄기·현재 값 저장 키 섹션 추가 (UF2에는 없던 것)"));
+                    if (EnsureUe4StartupFixes(Path.Combine(dir, "d3dx.ini"))) Log(Lang.T("  d3dx.ini: 시작 시 도움말 OSD 끔(F2로 켬), 저장한 Convergence가 수렴 프리셋에 덮이지 않게 함"));
                     Ue4EnsureDriver(dir);
                 }
                 if (EnsureGamepadAndAutoSave(hk)) Log("  " + Path.GetFileName(hk) + Lang.T(": 게임패드 조절(L1+R1+십자키)·조절 후 자동 저장 추가"));
@@ -3351,8 +3380,13 @@ namespace GeoGamingHub
             if (File.Exists(dx))
             {
                 Ini.Set(dx, "hunting", cbHunting.SelectedIndex.ToString(), "Hunting");
+                // calls=1 / input=1 log every draw call and input event - hundreds of MB per session (a 10 min
+                // Battlefront 2 session wrote a 23 MB d3d11_log.txt). The player never needs them, so force them off;
+                // the numpad overlay (hunting) is unaffected. DX9 already does this in Dx9.cs for the dgVoodoo path.
+                Ini.Set(dx, "calls", "0", "Logging");
+                Ini.Set(dx, "input", "0", "Logging");
                 foreach (var k in MigotoKeys) { var v = KeyText.ToMigoto(keyBoxes[k.Id].Combo); if (v.Length > 0) Ini.Set(dx, k.Id, v, "Hunting"); }
-                Log(Lang.T("  d3dx.ini: hunting(오버레이 모드)=") + cbHunting.SelectedIndex + ", " + string.Join(", ", MigotoKeys.Select(k => k.Id + " = " + KeyText.ToMigoto(keyBoxes[k.Id].Combo))));
+                Log(Lang.T("  d3dx.ini: hunting(오버레이 모드)=") + cbHunting.SelectedIndex + Lang.T(", 디버그 로그 끔(calls=0 input=0), ") + string.Join(", ", MigotoKeys.Select(k => k.Id + " = " + KeyText.ToMigoto(keyBoxes[k.Id].Combo))));
             }
             string sr = Path.Combine(dir, "SRWeave.ini");
             if (useSr && File.Exists(sr))
