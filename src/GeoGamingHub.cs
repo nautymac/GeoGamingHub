@@ -21,8 +21,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Geo Gaming Hub")]
 [assembly: AssemblyProduct("Geo Gaming Hub")]
-[assembly: AssemblyVersion("0.1.10.0")]
-[assembly: AssemblyFileVersion("0.1.10.0")]
+[assembly: AssemblyVersion("0.1.11.0")]
+[assembly: AssemblyFileVersion("0.1.11.0")]
 
 namespace GeoGamingHub
 {
@@ -679,7 +679,7 @@ namespace GeoGamingHub
     sealed class MainForm : Form
     {
         public const string AppName = "Geo Gaming Hub";
-        // "0.1.10" from [assembly: AssemblyVersion] above: one place to bump. The window title shows "Geo Gaming Hub v0.1.10".
+        // "0.1.11" from [assembly: AssemblyVersion] above: one place to bump. The window title shows "Geo Gaming Hub v0.1.11".
         public static readonly string AppVersion = typeof(MainForm).Assembly.GetName().Version.ToString(3);
         public static readonly string AppTitle = AppName + " v" + AppVersion;
         // ---- data ----
@@ -2154,7 +2154,7 @@ namespace GeoGamingHub
             var g = NewGrid(2);
             g.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(KeyLabelWidth)));
             g.Controls.Add(Lbl(Lang.T("오버레이 모드:")), 0, 0);
-            cbHunting = Combo(320, new object[] { Lang.T("0 - 사용 안 함 (가장 빠름, 키로도 못 켬)"), Lang.T("1 - 사용 (표시된 채 시작, 키로 숨김)"), Lang.T("2 - 사용 (숨긴 채 시작, 키로 표시)") }, 1);
+            cbHunting = Combo(320, new object[] { Lang.T("0 - 사용 안 함 (가장 빠름, 키로도 못 켬)"), Lang.T("1 - 사용 (표시된 채 시작, 키로 숨김)"), Lang.T("2 - 사용 (숨긴 채 시작, 키로 표시)") }, 2);
             g.Controls.Add(cbHunting, 1, 0);
             p.Controls.Add(g);
             p.Controls.Add(KeyGrid(MigotoKeys, false));
@@ -2164,7 +2164,7 @@ namespace GeoGamingHub
 
             var keyBar = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = true, Margin = P(0, 12, 0, 0), Padding = new Padding(0) };
             var btnDefaults = MakeButton(Lang.T("단축키 기본값으로"), 150, false); btnDefaults.Height = S(32);
-            btnDefaults.Click += (s, e) => { ResetKeys(); cbHunting.SelectedIndex = 1; };
+            btnDefaults.Click += (s, e) => { ResetKeys(); cbHunting.SelectedIndex = 2; };
             var btnApplyKeys = MakeButton(Lang.T("현재 게임에 단축키만 적용"), 200, true); btnApplyKeys.Height = S(32);
             btnApplyKeys.Click += (s, e) => ApplyHotkeysOnly();
             keyBar.Controls.Add(btnDefaults); keyBar.Controls.Add(btnApplyKeys);
@@ -2389,7 +2389,14 @@ namespace GeoGamingHub
             string hk = GeoKeyFile(dir);
             foreach (var k in GeoKeys) { v = Ini.GetSectionKey(hk, k.Id); LoadKey(k, v, false); }
             string dx = Path.Combine(dir, "d3dx.ini");
-            v = Ini.Get(dx, "hunting"); int h; if (v != null && int.TryParse(v.Trim(), out h) && h >= 0 && h <= 2) cbHunting.SelectedIndex = h;
+            int h = OverlayModeToShow(dx);
+            if (h >= 0)
+            {
+                cbHunting.SelectedIndex = h;
+                v = Ini.Get(dx, "hunting");
+                if (h == 2 && v != null && v.Trim() == "1" && gameDir != null && string.Equals(dir, gameDir, StringComparison.OrdinalIgnoreCase))
+                    Log(Lang.T("  오버레이: 표시된 채 시작(1)으로 설치되어 있어 '숨긴 채 시작(2)'으로 바꿔 보여 줍니다 - 적용하면 게임 시작 때 오버레이가 뜨지 않습니다 (숫자패드 0으로 표시)."));
+            }
             foreach (var k in MigotoKeys) { v = Ini.Get(dx, k.Id); LoadKey(k, v, false); }
             int n;
             v = Ini.Get(dx, "upscaling");
@@ -3220,6 +3227,31 @@ namespace GeoGamingHub
         //   convergence saved with Ctrl+F7 / auto-save came back as 120 every time (the preset key still works).
         // Help off by default and the preset line commented out. Only lines in [Constants] are touched: keys.ini /
         // d3dx.ini command lists also contain "y20=1.0" (the toggle itself). Returns true when the file was changed.
+        // Overlay (3DMigoto hunting) mode to show for a d3dx.ini: its "hunting" value (0..2), or -1 when there is none.
+        // The generic geo-11 packages ship hunting=1 (overlay shown from the first frame) and the hub used to default to
+        // 1 as well, so every DX11 / Unity game started with the green hunting text on screen (UF2 ships 0). A file
+        // with hunting=1 that the hub has not marked (OverlayMarker) therefore shows as 2 - hidden at start, NumPad 0
+        // shows it. Once the hub has written the file the marker is there and a 1 the user picked stays 1.
+        public const string OverlayMarker = "; GeoGamingHub: overlay mode set in the hub";
+        public static int OverlayModeToShow(string dx)
+        {
+            if (!File.Exists(dx)) return -1;
+            string v = Ini.Get(dx, "hunting"); int h;
+            if (v == null || !int.TryParse(v.Trim(), out h) || h < 0 || h > 2) return -1;
+            if (h == 1 && !File.ReadAllLines(dx, Ini.Enc).Any(l => l.Trim() == OverlayMarker)) return 2;
+            return h;
+        }
+
+        // A comment line, not a key: geo-11 warns about keys it does not know.
+        public static void MarkOverlayModeChosen(string dx)
+        {
+            if (!File.Exists(dx)) return;
+            var lines = File.ReadAllLines(dx, Ini.Enc).ToList();
+            if (lines.Any(l => l.Trim() == OverlayMarker)) return;
+            lines.Add(OverlayMarker);
+            File.WriteAllLines(dx, lines, Ini.Enc);
+        }
+
         public static bool EnsureUe4StartupFixes(string dx)
         {
             if (!File.Exists(dx)) return false;
@@ -3380,6 +3412,7 @@ namespace GeoGamingHub
             if (File.Exists(dx))
             {
                 Ini.Set(dx, "hunting", cbHunting.SelectedIndex.ToString(), "Hunting");
+                MarkOverlayModeChosen(dx);
                 // calls=1 / input=1 log every draw call and input event - hundreds of MB per session (a 10 min
                 // Battlefront 2 session wrote a 23 MB d3d11_log.txt). The player never needs them, so force them off;
                 // the numpad overlay (hunting) is unaffected. DX9 already does this in Dx9.cs for the dgVoodoo path.

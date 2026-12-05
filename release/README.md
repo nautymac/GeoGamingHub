@@ -1,4 +1,4 @@
-# Geo Gaming Hub v0.1.10
+# Geo Gaming Hub v0.1.11
 
 **English** · [한국어](README.ko.md)
 
@@ -158,6 +158,7 @@ banned. Installing is at your own account risk.
 
 ## Known limits
 
+- **geo-11 overlay (DX11 / Unity)**: from v0.1.11 games start with the 3DMigoto overlay hidden (NumPad 0 shows it). A game set up with an earlier version still starts with it on: select the game in the hub and press [Finish] once - the Hotkeys tab then shows mode 2. Pick mode 1 there if you want it on from the start; that choice is kept.
 - **DX12_3D**: DLSS does not reach the right eye (grey image): use the game's render scale or FSR / XeSS. No auto convergence yet.
 - **Unreal Engine 4 (geo-11)**: DLSS can crash the game with a GPU error (0x887A0006 HUNG; seen in Lies of P). The app warns about games with DLSS, and when it finds DLSS on in the game's settings it offers to turn it off at [Finish] or in **UE4 settings**.
 - **Unreal Engine 4 (geo-11) on AMD GPUs**: UF2's `overlay.ini` and `help.ini` make the driver lose the GPU device on the first frame (0x887A0020 / 0x887A0005; seen in Samurai Bringer on a Radeon RX 7600M XT). On any non-NVIDIA GPU (Intel not tried) the app turns these two includes off in `d3dx.ini`, so UF2's in-game overlay and help screen are not there.
