@@ -225,6 +225,7 @@ namespace GeoGamingHub
             { "오류: ", "Error: " }, { "오류", "Error" },
             { "  d3dx.ini: hunting(오버레이 모드)=", "  d3dx.ini: hunting (overlay mode)=" },
             { ", 디버그 로그 끔(calls=0 input=0), ", ", debug log off (calls=0 input=0), " },
+            { "  오버레이: 표시된 채 시작(1)으로 설치되어 있어 '숨긴 채 시작(2)'으로 바꿔 보여 줍니다 - 적용하면 게임 시작 때 오버레이가 뜨지 않습니다 (숫자패드 0으로 표시).", "  Overlay: installed as shown at start (1); showing 'hidden at start (2)' instead - after applying, the overlay no longer appears when the game starts (NumPad 0 shows it)." },
             { "  d3dx.ini: 시작 시 도움말 OSD 끔(F2로 켬), 저장한 Convergence가 수렴 프리셋에 덮이지 않게 함", "  d3dx.ini: help OSD off at start (F2 shows it), the saved convergence is no longer replaced by the convergence preset" },
             { "단축키만 적용: ", "Hotkeys only: " }, { "단축키를 적용했습니다: ", "Hotkeys applied: " },
             { "SR 위빙 제거", "Remove SR weaving" }, { "완료 (geo-11은 그대로입니다).", "Done (geo-11 is untouched)." }, { "SR 위빙 제거 완료", "SR weaving removed" },

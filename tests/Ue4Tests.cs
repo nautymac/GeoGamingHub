@@ -54,4 +54,34 @@ static partial class HubTest
         Ok(!cons.Any(x => x.StartsWith("post convergence") && x.Contains("$convergence_preset")), "package d3dx.ini: no active post convergence = $convergence_preset");
         Ok(!(bool)S("MainForm", "EnsureUe4StartupFixes", copy), "package d3dx.ini: second run changes nothing");
     }
+
+    // Overlay mode shown for a d3dx.ini: the generic geo-11 packages ship hunting=1 (overlay on from the first frame);
+    // unmarked, that shows as 2 (hidden at start). After the hub wrote the file (marker) a chosen 1 stays 1.
+    static void OverlayUnit(string installer)
+    {
+        string f = Path.Combine(outDir, "ovl_d3dx.ini");
+        File.WriteAllLines(f, new[] { "[Hunting]", "hunting=1", "toggle_hunting = no_modifiers NO_VK_DECIMAL VK_NUMPAD0" }, Encoding.Default);
+        Eq((int)S("MainForm", "OverlayModeToShow", f), 2, "hunting=1 without the hub's marker shows as 2 (hidden at start)");
+        S("MainForm", "MarkOverlayModeChosen", f);
+        Eq((int)S("MainForm", "OverlayModeToShow", f), 1, "hunting=1 with the marker stays 1 (the user picked it)");
+        int n = File.ReadAllLines(f, Encoding.Default).Length;
+        S("MainForm", "MarkOverlayModeChosen", f);
+        Eq(File.ReadAllLines(f, Encoding.Default).Length, n, "the marker is written once");
+        Eq(File.ReadAllLines(f, Encoding.Default)[1], "hunting=1", "marking does not touch the key");
+        File.WriteAllLines(f, new[] { "[Hunting]", "hunting=0" }, Encoding.Default);
+        Eq((int)S("MainForm", "OverlayModeToShow", f), 0, "hunting=0 stays 0 (UF2)");
+        File.WriteAllLines(f, new[] { "[Hunting]", "hunting = 2" }, Encoding.Default);
+        Eq((int)S("MainForm", "OverlayModeToShow", f), 2, "hunting=2 stays 2");
+        File.WriteAllLines(f, new[] { "[Hunting]" }, Encoding.Default);
+        Eq((int)S("MainForm", "OverlayModeToShow", f), -1, "no hunting key: -1");
+        Eq((int)S("MainForm", "OverlayModeToShow", Path.Combine(outDir, "missing_d3dx.ini")), -1, "missing file: -1");
+
+        foreach (var rel in new[] { @"Packages\Geo-11_DX11\x64\d3dx.ini", @"Packages\Geo-11_Unity\x64\d3dx.ini", @"Packages\Geo-11_UE4\d3dx.ini" })
+        {
+            string pkg = Path.Combine(Path.GetDirectoryName(installer), rel);
+            if (!File.Exists(pkg)) { Console.WriteLine("skip (missing) " + pkg); continue; }
+            int m = (int)S("MainForm", "OverlayModeToShow", pkg);
+            Ok(m == 0 || m == 2, rel + ": package default never shows the overlay at start (" + m + ")");
+        }
+    }
 }

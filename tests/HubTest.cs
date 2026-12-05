@@ -80,7 +80,7 @@ static partial class HubTest
             else if (mode == "unityunit") UnityFixUnit(args[0]);
             else if (mode == "fixunit") FixUnit(args[0]);
             else if (mode == "fixgui") FixGui();
-            else if (mode == "ue4unit") Ue4Unit(args[0]);
+            else if (mode == "ue4unit") { Ue4Unit(args[0]); OverlayUnit(args[0]); }
         }
         catch (Exception e) { fail++; Console.WriteLine("FAIL exception: " + e); }
         Console.WriteLine("== " + mode + ": " + pass + " passed, " + fail + " failed (" + sw.ElapsedMilliseconds + " ms)");
