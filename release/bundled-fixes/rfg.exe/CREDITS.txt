@@ -1,0 +1,18 @@
+﻿Red Faction Guerrilla Re-Mars-tered - geo-11 shadow fix
+========================================================
+
+Made for Geo Gaming Hub (2026-12-06).
+
+What it fixes: sun and cloud shadows that showed in one eye only (one eye lit, the other shadowed on the same
+surface). The game's shadow-mask pass rebuilds each pixel's position from depth with the mono projection, so in
+direct mode each eye looked up the shadow map and the cloud texture at a point shifted the opposite way.
+
+Files:
+  Red Faction Guerrilla Re-Mars-tered (shadow fix)\ShaderFixesDM\ae877cc150b3c1ed-ps.txt   shadow mask, 4-tap PCF
+  Red Faction Guerrilla Re-Mars-tered (shadow fix)\ShaderFixesDM\ad6769b10700ff76-ps.txt   shadow mask, 1-tap
+  Each is the game's own shader (geo-11 asm) with one correction after the position is rebuilt:
+    view.x -= StereoParams.x * (viewZ - StereoParams.y) * invP00
+  d3dx.ini is empty on purpose: the hub's own settings stay as they are.
+
+Checked with geo-11 0.6.109 (the hub's), side by side, at the same view before and after the fix.
+geo-11 / 3DMigoto belong to their authors.
