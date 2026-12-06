@@ -131,7 +131,7 @@ fix authors are in `CREDITS.txt` in each folder.
 
 ## Hotkeys
 
-geo-11 games: see and change them on the **Hotkeys** tab. The own wrappers read `[Keys]` in their ini; defaults:
+geo-11 games: see and change them on the **Hotkeys** tab. The controller adjustment (L1+R1+D-pad) is shown there too and goes into the game with the keyboard keys. To add it to a game that is already set up: pick the game in [Games], [Change settings], then **[Apply to the current game (keyboard + controller)]** at the bottom of the Hotkeys tab. The own wrappers read `[Keys]` in their ini; defaults:
 
 | Key | Function |
 |---|---|
