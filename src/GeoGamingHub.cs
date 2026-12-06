@@ -2149,6 +2149,27 @@ namespace GeoGamingHub
             p.Controls.Add(Head(Lang.T("geo-11 입체 조절")));
             p.Controls.Add(KeyGrid(GeoKeys, false));
 
+            // The controller adjustment (EnsureGamepadAndAutoSave) goes in together with these keys; show it here so
+            // the user can see that applying hotkeys is what puts L1+R1+D-pad into the game. Fixed, not editable.
+            p.Controls.Add(Head(Lang.T("게임패드 (XInput 컨트롤러) - 키보드 키와 함께 들어감")));
+            p.Controls.Add(Note(Lang.T("L1과 R1을 함께 누른 채 십자키를 누릅니다. 위 키보드 키와 같은 일을 하고, 손을 떼고 0.5초 뒤 지금 값을 자동으로 저장합니다(Ctrl+F7을 누르지 않아도 됨). 이 조합은 바꿀 수 없습니다.")));
+            var pg = NewGrid(2);
+            pg.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(KeyLabelWidth)));
+            var pad = new[] {
+                new[] { Lang.T("Separation(입체감) 증가"), Lang.T("L1 + R1 + 십자키 위") },
+                new[] { Lang.T("Separation(입체감) 감소"), Lang.T("L1 + R1 + 십자키 아래") },
+                new[] { Lang.T("Convergence(수렴) 증가"),  Lang.T("L1 + R1 + 십자키 오른쪽") },
+                new[] { Lang.T("Convergence(수렴) 감소"),  Lang.T("L1 + R1 + 십자키 왼쪽") },
+                new[] { Lang.T("현재 값 저장"),            Lang.T("자동 (손을 떼고 0.5초 뒤)") },
+            };
+            for (int i = 0; i < pad.Length; i++)
+            {
+                pg.Controls.Add(Lbl(pad[i][0]), 0, i);
+                var v = Lbl(pad[i][1]); v.Font = new Font(Lang.Face, 10f, FontStyle.Bold);
+                pg.Controls.Add(v, 1, i);
+            }
+            p.Controls.Add(pg);
+
             p.Controls.Add(Head(Lang.T("오버레이 (3DMigoto Hunting)")));
             p.Controls.Add(Note(Lang.T("오버레이는 게임 화면 위에 셰이더 정보와 조작 안내를 띄우는 3DMigoto 기능(Hunting 모드)입니다. 아래 키로 게임 중에 표시/숨김을 바꿉니다.")));
             var g = NewGrid(2);
@@ -2165,11 +2186,11 @@ namespace GeoGamingHub
             var keyBar = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = true, Margin = P(0, 12, 0, 0), Padding = new Padding(0) };
             var btnDefaults = MakeButton(Lang.T("단축키 기본값으로"), 150, false); btnDefaults.Height = S(32);
             btnDefaults.Click += (s, e) => { ResetKeys(); cbHunting.SelectedIndex = 2; };
-            var btnApplyKeys = MakeButton(Lang.T("현재 게임에 단축키만 적용"), 200, true); btnApplyKeys.Height = S(32);
+            var btnApplyKeys = MakeButton(Lang.T("현재 게임에 적용 (키보드 + 게임패드)"), 290, true); btnApplyKeys.Height = S(32);
             btnApplyKeys.Click += (s, e) => ApplyHotkeysOnly();
             keyBar.Controls.Add(btnDefaults); keyBar.Controls.Add(btnApplyKeys);
             p.Controls.Add(keyBar);
-            p.Controls.Add(Note(Lang.T("단축키는 [완료]로 설정을 적용할 때 함께 저장됩니다. 이미 설정한 게임의 키만 바꾸려면 [게임 목록]에서 게임을 고르고 [설정 바꾸기] 뒤 이 버튼을 누르세요.")));
+            p.Controls.Add(Note(Lang.T("이 탭의 키보드 키와 게임패드 조절(L1+R1+십자키)은 [완료]로 설정을 적용할 때 함께 게임에 들어갑니다. 이미 설정한 게임에 넣거나 키만 바꾸려면 [게임 목록]에서 게임을 고르고 [설정 바꾸기] → 이 탭에서 [현재 게임에 적용 (키보드 + 게임패드)]를 누르세요. 다 되면 무엇이 들어갔는지 창으로 알려 줍니다.")));
             return t;
         }
 
@@ -2221,7 +2242,7 @@ namespace GeoGamingHub
                 Lang.T("  5. 4단계 [입체 값]: Separation / Convergence. [완료]를 누르면 게임 폴더에 모두 적용되고 목록이 '설정 완료'로 바뀝니다."),
                 Lang.T("     중간에 [취소]하면 게임 폴더는 바뀌지 않고 목록에 '재설정 필요'로 남습니다. [완료] 전에는 아무것도 적용되지 않으므로, [설정 바꾸기]로 1단계부터 다시 하면 됩니다."),
                 Lang.T("  6. [게임 목록]에서 실행(Steam 게임은 Steam으로), 설정 바꾸기, 폴더 열기, SR 위빙만 제거, 3D 픽스 제거를 할 수 있습니다."),
-                Lang.T("  7. [단축키] 탭은 [완료]할 때 함께 저장됩니다. 이미 설정한 게임의 키만 바꾸려면 [설정 바꾸기] 뒤 [현재 게임에 단축키만 적용]."),
+                Lang.T("  7. [단축키] 탭(키보드 키 + 게임패드 L1+R1+십자키)은 [완료]할 때 함께 저장됩니다. 이미 설정한 게임에 넣거나 키만 바꾸려면 [설정 바꾸기] 뒤 [현재 게임에 적용 (키보드 + 게임패드)]."),
                 "",
                 Lang.T("■ 기본 단축키 ([단축키] 탭에서 입력란을 클릭하고 키를 눌러 바꿀 수 있습니다)"),
                 Lang.T("  geo-11      Ctrl+T 3D 켜기/끄기 | Ctrl+F3 / Ctrl+F4 Separation 감소/증가 | Ctrl+F5 / Ctrl+F6 Convergence 감소/증가"),
@@ -3462,6 +3483,15 @@ namespace GeoGamingHub
                 }
                 ApplyHotkeys(gameDir, File.Exists(Path.Combine(gameDir, "SRWeave.ini")));
                 Status(Lang.T("단축키를 적용했습니다: ") + Path.GetFileName(gameExe));
+                string hkf = GeoKeyFile(gameDir);
+                bool padIn = File.Exists(hkf) && File.ReadAllText(hkf, Encoding.Default).Contains(PadKeys[0][1]);
+                MessageBox.Show(this, Path.GetFileName(gameExe) + Lang.T("에 적용했습니다.") + "\n\n"
+                    + Lang.T("키보드: [단축키] 탭의 키 (Separation Ctrl+F3/F4, Convergence Ctrl+F5/F6, 저장 Ctrl+F7 ...)") + "\n"
+                    + (padIn ? Lang.T("게임패드: L1+R1을 누른 채 십자키 위/아래 = Separation, 오른쪽/왼쪽 = Convergence. 손을 떼면 자동 저장.")
+                             : Lang.T("게임패드: 이 게임의 키 파일에는 넣지 못했습니다 (geo-11 단축키 파일이 아님). 키보드 키만 씁니다.")) + "\n"
+                    + Lang.T("오버레이: ") + cbHunting.SelectedItem + "\n\n"
+                    + Lang.T("게임이 켜져 있으면 다시 시작해야 적용됩니다."),
+                    AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) { Log(Lang.T("오류: ") + ex.Message); MessageBox.Show(this, ex.Message, Lang.T("오류"), MessageBoxButtons.OK, MessageBoxIcon.Error); }
         }
