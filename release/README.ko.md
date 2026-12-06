@@ -1,4 +1,4 @@
-# Geo Gaming Hub v0.1.11
+# Geo Gaming Hub v0.1.12
 
 [English](README.md) · **한국어**
 
