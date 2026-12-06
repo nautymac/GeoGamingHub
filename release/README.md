@@ -70,7 +70,7 @@ not yet tried in a game (pre-release); turn it off with `upscale=0` in `Packages
 | `Packages\DX12_3D` | DX12_3D 0.1.0 (x64) + DXC (Windows SDK) |
 | `Packages\DXVK` | DXVK 3.1.1 (x64) |
 | `Packages\TriDef` | Tridef3D_Play (tridef3d-win11-injector) + Inject32 + SRWeave DX9/DX11 - no TriDef files |
-| `Packages\Fixes` | Community fixes shipped with the hub, one folder per game exe. Now: the STAR WARS Battlefront II (2017) fix and geo-11 0.6.198 |
+| `Packages\Fixes` | Community fixes shipped with the hub, one folder per game exe. Now: the STAR WARS Battlefront II (2017) fix and geo-11 0.6.198, and the hub's own Red Faction Guerrilla Re-Mars-tered shadow fix |
 
 Keep `Packages` next to `GeoGamingHub.exe`. Unzip everything first; don't run it from inside the zip.
 
@@ -124,7 +124,7 @@ An imported fix is kept in `fixes\<exe name>` in the hub's folder and is merged 
 [Remove fix] deletes it; the game folder goes back to the hub's own install at the next [Finish]. Not used for UE4 (UF2).
 
 **Fixes shipped with the hub (`Packages\Fixes`).** A game with a fix there gets it without importing anything: the
-Install step shows it as "Shipped fix" and [Finish] merges it. Now it holds STAR WARS Battlefront II (2017), which gets
+Install step shows it as "Shipped fix" and [Finish] merges it. Now it holds STAR WARS Battlefront II (2017) and Red Faction Guerrilla Re-Mars-tered (the hub's own fix: sun and cloud shadows the same in both eyes). Battlefront II gets
 geo-11 0.6.198 by default (with 0.6.109 and 0.6.56 the game closes about a minute in). A fix you import for the same game
 is used instead; [Remove fix] turns the shipped one off for that game and [Use shipped fix again] turns it back on. The
 fix authors are in `CREDITS.txt` in each folder.
@@ -187,5 +187,5 @@ geo-11: `d3d11_log.txt`). Each wrapper's README is inside `Packages\<wrapper>`.
 - geo-11 / 3DMigoto, Unity Universal Fix, UE4 Universal Fix 2, dgVoodoo2: their authors' terms (in each package folder).
 - Community fixes in `Packages\Fixes`: their authors' work, included as distributed. The STAR WARS Battlefront II fix is
   by DHR and DSS, as named in it ("Frostbite3 ShaderRegex by DHR", "Pattern CS Lights and Reflections by DSS");
-  see `CREDITS.txt`.
+  see `CREDITS.txt`. The Red Faction Guerrilla Re-Mars-tered fix (two corrected shadow-mask shaders) is the hub's own.
 - DXC (`dxcompiler.dll`, `dxil.dll`): Microsoft, Windows SDK redistributables.
